@@ -4,6 +4,7 @@ on:
   push:
     branches: [main]
   pull_request:
+  workflow_dispatch:
 
 jobs:
   test:
@@ -26,7 +27,7 @@ jobs:
           pip install -e ".[dev]"
           pip install "${{ matrix.pandas }}"
       - name: Lint
-        run: ruff check src tests
+        run: ruff check src tests benchmarks
       - name: Test
         run: pytest -q
         env:

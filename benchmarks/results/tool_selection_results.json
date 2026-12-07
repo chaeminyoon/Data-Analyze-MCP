@@ -1,0 +1,209 @@
+{
+  "mode": "offline",
+  "num_cases": 30,
+  "full_catalog": {
+    "count": 30,
+    "top1_accuracy": 0.9333,
+    "acceptable_top1_accuracy": 0.9333,
+    "top3_accuracy": 0.9667,
+    "mrr": 0.9556,
+    "mean_exposed_tools": 60.0,
+    "mean_schema_tokens": 6499.0,
+    "misclassified_cases": [
+      {
+        "id": "q08",
+        "query": "Flag and inspect anomalous extreme values in the transaction_amount column using IQR without deleting rows yet.",
+        "toolset": "preprocessing",
+        "module": "preprocessing",
+        "expected_tool": "detect_outliers",
+        "predicted_tool": "plot_ecdf",
+        "top3": [
+          "plot_ecdf",
+          "detect_outliers",
+          "handle_missing_values"
+        ],
+        "acceptable_hit": false
+      },
+      {
+        "id": "q27",
+        "query": "Benchmark RandomForest, XGBoost, and LogisticRegression side by side on the churn target.",
+        "toolset": "ml",
+        "module": "ml",
+        "expected_tool": "compare_models",
+        "predicted_tool": "tune_hyperparameters",
+        "top3": [
+          "tune_hyperparameters",
+          "plot_roc_pr",
+          "plot_before_after"
+        ],
+        "acceptable_hit": false
+      }
+    ]
+  },
+  "scoped_catalog": {
+    "count": 30,
+    "top1_accuracy": 0.9,
+    "acceptable_top1_accuracy": 0.9,
+    "top3_accuracy": 0.9667,
+    "mrr": 0.9417,
+    "mean_exposed_tools": 22.8,
+    "mean_schema_tokens": 2047.5,
+    "misclassified_cases": [
+      {
+        "id": "q08",
+        "query": "Flag and inspect anomalous extreme values in the transaction_amount column using IQR without deleting rows yet.",
+        "toolset": "preprocessing",
+        "module": "preprocessing",
+        "expected_tool": "detect_outliers",
+        "predicted_tool": "handle_missing_values",
+        "top3": [
+          "handle_missing_values",
+          "detect_outliers",
+          "find_duplicates"
+        ],
+        "acceptable_hit": false
+      },
+      {
+        "id": "q09",
+        "query": "Filter out and delete all z-score outliers from the price column and save the cleaned CSV.",
+        "toolset": "preprocessing",
+        "module": "preprocessing",
+        "expected_tool": "remove_outliers",
+        "predicted_tool": "detect_outliers",
+        "top3": [
+          "detect_outliers",
+          "remove_outliers",
+          "create_derived_feature"
+        ],
+        "acceptable_hit": false
+      },
+      {
+        "id": "q27",
+        "query": "Benchmark RandomForest, XGBoost, and LogisticRegression side by side on the churn target.",
+        "toolset": "ml",
+        "module": "ml",
+        "expected_tool": "compare_models",
+        "predicted_tool": "plot_roc_pr",
+        "top3": [
+          "plot_roc_pr",
+          "tune_hyperparameters",
+          "evaluate_model"
+        ],
+        "acceptable_hit": false
+      }
+    ]
+  },
+  "token_reduction_pct": 68.5,
+  "per_toolset": {
+    "core": {
+      "count": 6,
+      "full": {
+        "count": 6,
+        "top1_accuracy": 1.0,
+        "acceptable_top1_accuracy": 1.0,
+        "top3_accuracy": 1.0,
+        "mrr": 1.0,
+        "mean_exposed_tools": 60.0,
+        "mean_schema_tokens": 6499.0
+      },
+      "scoped": {
+        "count": 6,
+        "top1_accuracy": 1.0,
+        "acceptable_top1_accuracy": 1.0,
+        "top3_accuracy": 1.0,
+        "mrr": 1.0,
+        "mean_exposed_tools": 10.0,
+        "mean_schema_tokens": 351.0
+      },
+      "token_reduction_pct": 94.6
+    },
+    "preprocessing": {
+      "count": 6,
+      "full": {
+        "count": 6,
+        "top1_accuracy": 0.8333,
+        "acceptable_top1_accuracy": 0.8333,
+        "top3_accuracy": 1.0,
+        "mrr": 0.9167,
+        "mean_exposed_tools": 60.0,
+        "mean_schema_tokens": 6499.0
+      },
+      "scoped": {
+        "count": 6,
+        "top1_accuracy": 0.6667,
+        "acceptable_top1_accuracy": 0.6667,
+        "top3_accuracy": 1.0,
+        "mrr": 0.8333,
+        "mean_exposed_tools": 18.0,
+        "mean_schema_tokens": 1082.0
+      },
+      "token_reduction_pct": 83.35
+    },
+    "viz": {
+      "count": 10,
+      "full": {
+        "count": 10,
+        "top1_accuracy": 1.0,
+        "acceptable_top1_accuracy": 1.0,
+        "top3_accuracy": 1.0,
+        "mrr": 1.0,
+        "mean_exposed_tools": 60.0,
+        "mean_schema_tokens": 6499.0
+      },
+      "scoped": {
+        "count": 10,
+        "top1_accuracy": 1.0,
+        "acceptable_top1_accuracy": 1.0,
+        "top3_accuracy": 1.0,
+        "mrr": 1.0,
+        "mean_exposed_tools": 38.0,
+        "mean_schema_tokens": 4491.0
+      },
+      "token_reduction_pct": 30.9
+    },
+    "stats": {
+      "count": 4,
+      "full": {
+        "count": 4,
+        "top1_accuracy": 1.0,
+        "acceptable_top1_accuracy": 1.0,
+        "top3_accuracy": 1.0,
+        "mrr": 1.0,
+        "mean_exposed_tools": 60.0,
+        "mean_schema_tokens": 6499.0
+      },
+      "scoped": {
+        "count": 4,
+        "top1_accuracy": 1.0,
+        "acceptable_top1_accuracy": 1.0,
+        "top3_accuracy": 1.0,
+        "mrr": 1.0,
+        "mean_exposed_tools": 16.0,
+        "mean_schema_tokens": 746.0
+      },
+      "token_reduction_pct": 88.52
+    },
+    "ml": {
+      "count": 4,
+      "full": {
+        "count": 4,
+        "top1_accuracy": 0.75,
+        "acceptable_top1_accuracy": 0.75,
+        "top3_accuracy": 0.75,
+        "mrr": 0.7917,
+        "mean_exposed_tools": 60.0,
+        "mean_schema_tokens": 6499.0
+      },
+      "scoped": {
+        "count": 4,
+        "top1_accuracy": 0.75,
+        "acceptable_top1_accuracy": 0.75,
+        "top3_accuracy": 0.75,
+        "mrr": 0.8125,
+        "mean_exposed_tools": 18.0,
+        "mean_schema_tokens": 1233.0
+      },
+      "token_reduction_pct": 81.03
+    }
+  }
+}

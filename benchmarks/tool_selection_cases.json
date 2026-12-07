@@ -1,0 +1,242 @@
+[
+  {
+    "id": "q01",
+    "query": "Run a comprehensive audit of sales.csv with summary statistics, distributions, and correlations.",
+    "toolset": "core",
+    "module": "exploration",
+    "expected_tool": "profile_dataset",
+    "acceptable_tools": ["profile_dataset", "get_dataset_info"]
+  },
+  {
+    "id": "q02",
+    "query": "Check whether orders.csv contains any repeated or duplicate rows.",
+    "toolset": "core",
+    "module": "exploration",
+    "expected_tool": "find_duplicates",
+    "acceptable_tools": ["find_duplicates"]
+  },
+  {
+    "id": "q03",
+    "query": "Display the generated PNG chart outputs/price_hist.png inline in our conversation.",
+    "toolset": "core",
+    "module": "results",
+    "expected_tool": "view_chart",
+    "acceptable_tools": ["view_chart"]
+  },
+  {
+    "id": "q04",
+    "query": "Show the most recent chart and export files saved in the outputs folder.",
+    "toolset": "core",
+    "module": "results",
+    "expected_tool": "list_outputs",
+    "acceptable_tools": ["list_outputs"]
+  },
+  {
+    "id": "q05",
+    "query": "Switch the chart visual theme to dark mode for upcoming plots.",
+    "toolset": "core",
+    "module": "style",
+    "expected_tool": "set_chart_style",
+    "acceptable_tools": ["set_chart_style"]
+  },
+  {
+    "id": "q06",
+    "query": "Which chart design themes are available and which one is currently active?",
+    "toolset": "core",
+    "module": "style",
+    "expected_tool": "list_chart_styles",
+    "acceptable_tools": ["list_chart_styles"]
+  },
+  {
+    "id": "q07",
+    "query": "Fill missing numeric values with median and missing categories with mode in customers.csv.",
+    "toolset": "preprocessing",
+    "module": "preprocessing",
+    "expected_tool": "handle_missing_values",
+    "acceptable_tools": ["handle_missing_values"]
+  },
+  {
+    "id": "q08",
+    "query": "Flag and inspect anomalous extreme values in the transaction_amount column using IQR without deleting rows yet.",
+    "toolset": "preprocessing",
+    "module": "preprocessing",
+    "expected_tool": "detect_outliers",
+    "acceptable_tools": ["detect_outliers"]
+  },
+  {
+    "id": "q09",
+    "query": "Filter out and delete all z-score outliers from the price column and save the cleaned CSV.",
+    "toolset": "preprocessing",
+    "module": "preprocessing",
+    "expected_tool": "remove_outliers",
+    "acceptable_tools": ["remove_outliers"]
+  },
+  {
+    "id": "q10",
+    "query": "Add a new profit_margin column computed as (revenue - cost) / revenue.",
+    "toolset": "preprocessing",
+    "module": "feature_engineering",
+    "expected_tool": "create_derived_feature",
+    "acceptable_tools": ["create_derived_feature"]
+  },
+  {
+    "id": "q11",
+    "query": "Build degree-2 interaction and polynomial terms from area and bedrooms.",
+    "toolset": "preprocessing",
+    "module": "feature_engineering",
+    "expected_tool": "create_polynomial_features",
+    "acceptable_tools": ["create_polynomial_features"]
+  },
+  {
+    "id": "q12",
+    "query": "Split the order_timestamp datetime column into year, month, quarter, and dayofweek columns.",
+    "toolset": "preprocessing",
+    "module": "feature_engineering",
+    "expected_tool": "extract_datetime_features",
+    "acceptable_tools": ["extract_datetime_features"]
+  },
+  {
+    "id": "q13",
+    "query": "Inspect my dataset columns and suggest a ranked list of charts to build with reasons.",
+    "toolset": "viz",
+    "module": "auto_viz",
+    "expected_tool": "recommend_visualizations",
+    "acceptable_tools": ["recommend_visualizations"]
+  },
+  {
+    "id": "q14",
+    "query": "Automatically pick and render the best chart for columns ['area', 'price'] without specifying chart type.",
+    "toolset": "viz",
+    "module": "auto_viz",
+    "expected_tool": "plot_auto",
+    "acceptable_tools": ["plot_auto"]
+  },
+  {
+    "id": "q15",
+    "query": "Plot a histogram with a KDE density curve for the house price column.",
+    "toolset": "viz",
+    "module": "visualization",
+    "expected_tool": "plot_histogram",
+    "acceptable_tools": ["plot_histogram", "plot_interactive_histogram"]
+  },
+  {
+    "id": "q16",
+    "query": "Render a static correlation heatmap across all numeric variables in housing.csv.",
+    "toolset": "viz",
+    "module": "visualization",
+    "expected_tool": "plot_correlation_heatmap",
+    "acceptable_tools": ["plot_correlation_heatmap", "plot_interactive_heatmap"]
+  },
+  {
+    "id": "q17",
+    "query": "Plot the raw sensor signal together with a smoothed 7-day moving average line.",
+    "toolset": "viz",
+    "module": "visualization",
+    "expected_tool": "plot_rolling",
+    "acceptable_tools": ["plot_rolling", "plot_line"]
+  },
+  {
+    "id": "q18",
+    "query": "Visualize 50,000 overlapping latitude and longitude points as a hexbin density plot.",
+    "toolset": "viz",
+    "module": "visualization",
+    "expected_tool": "plot_hexbin",
+    "acceptable_tools": ["plot_hexbin", "plot_scatter"]
+  },
+  {
+    "id": "q19",
+    "query": "Draw a Pareto chart showing which top product categories drive 80% of total revenue.",
+    "toolset": "viz",
+    "module": "composition",
+    "expected_tool": "plot_pareto",
+    "acceptable_tools": ["plot_pareto", "plot_bar"]
+  },
+  {
+    "id": "q20",
+    "query": "Show a waterfall breakdown of how positive and negative department deltas sum to net profit.",
+    "toolset": "viz",
+    "module": "composition",
+    "expected_tool": "plot_waterfall",
+    "acceptable_tools": ["plot_waterfall"]
+  },
+  {
+    "id": "q21",
+    "query": "Visualize where null values sit across columns and row blocks as a missingness diagnostic chart.",
+    "toolset": "viz",
+    "module": "distribution",
+    "expected_tool": "plot_missingness",
+    "acceptable_tools": ["plot_missingness"]
+  },
+  {
+    "id": "q22",
+    "query": "Plot an empirical cumulative distribution (ECDF) curve so we can read exact latency percentiles.",
+    "toolset": "viz",
+    "module": "distribution",
+    "expected_tool": "plot_ecdf",
+    "acceptable_tools": ["plot_ecdf"]
+  },
+  {
+    "id": "q23",
+    "query": "Compute Pearson and Spearman correlation numbers between numeric columns without plotting a chart.",
+    "toolset": "stats",
+    "module": "statistics",
+    "expected_tool": "calculate_correlation",
+    "acceptable_tools": ["calculate_correlation"]
+  },
+  {
+    "id": "q24",
+    "query": "Run an independent two-group t-test comparing average spend between control and treatment cohorts.",
+    "toolset": "stats",
+    "module": "statistics",
+    "expected_tool": "test_ttest",
+    "acceptable_tools": ["test_ttest"]
+  },
+  {
+    "id": "q25",
+    "query": "Test whether mean delivery time differs significantly across four shipping regions using one-way ANOVA.",
+    "toolset": "stats",
+    "module": "statistics",
+    "expected_tool": "test_anova",
+    "acceptable_tools": ["test_anova"]
+  },
+  {
+    "id": "q26",
+    "query": "Run a chi-square test of independence between gender and subscription_tier categories.",
+    "toolset": "stats",
+    "module": "statistics",
+    "expected_tool": "test_chi_square",
+    "acceptable_tools": ["test_chi_square"]
+  },
+  {
+    "id": "q27",
+    "query": "Benchmark RandomForest, XGBoost, and LogisticRegression side by side on the churn target.",
+    "toolset": "ml",
+    "module": "ml",
+    "expected_tool": "compare_models",
+    "acceptable_tools": ["compare_models"]
+  },
+  {
+    "id": "q28",
+    "query": "Search the best hyperparameter grid with cross-validation for a RandomForest classifier.",
+    "toolset": "ml",
+    "module": "ml",
+    "expected_tool": "tune_hyperparameters",
+    "acceptable_tools": ["tune_hyperparameters"]
+  },
+  {
+    "id": "q29",
+    "query": "Plot a probability calibration reliability curve to check whether predicted churn probabilities are well calibrated.",
+    "toolset": "ml",
+    "module": "ml",
+    "expected_tool": "plot_calibration",
+    "acceptable_tools": ["plot_calibration"]
+  },
+  {
+    "id": "q30",
+    "query": "Plot regression residual diagnostics (residuals vs predicted values and residual distribution) for our price model.",
+    "toolset": "ml",
+    "module": "ml",
+    "expected_tool": "plot_residuals",
+    "acceptable_tools": ["plot_residuals"]
+  }
+]

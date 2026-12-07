@@ -285,26 +285,52 @@ graph LR
 ```
 
 - **접근성 CI 게이트**: [`palette_check.py`](src/data_analysis/palette_check.py)는 sRGB→OKLab, CIELAB(D65), Machado 2009 색각이상 행렬, WCAG 상대휘도를 외부 의존성 없이 구현해 `pytest`가 색 회귀를 차단합니다.
-- **60개 툴 스키마 관리**: 도구는 [`src/data_analysis/tools/`](src/data_analysis/tools) 아래 11개 도메인 모듈로 분리되어 있으며, `recommend_visualizations`가 차트 후보를 결정적으로 좁혀 줍니다. 다만 60개 스키마를 한꺼번에 노출하면 작은 컨텍스트 윈도우 클라이언트에서 프롬프트 토큰 부담이 커지므로, 도메인 서브셋별 선택 로딩 확장을 고려한 모듈 구조를 유지하고 있습니다.
+- **60개 툴 스키마 관리**: 도구는 [`src/data_analysis/tools/`](src/data_analysis/tools) 아래 11개 도메인 모듈로 분리되어 있으며 5개 툴셋(`core`, `preprocessing`, `viz`, `stats`, `ml`)으로 묶입니다. 60개 스키마 전체 노출 시 약 6,499 토큰을 차지하지만 `--toolsets` / `MCP_TOOLSETS`로 필요한 도메인만 로딩할 수 있습니다(30개 질의 기준 스키마 토큰 평균 68.5% 절감).
 - **우아한 저하**: `xgboost` 같은 선택 의존성이 없어도 [`ml.py`](src/data_analysis/tools/ml.py)는 나머지 모델로 동작하며, 엣지 케이스(`test_edge_cases.py`)는 `isError` 진단 메시지로 반환됩니다.
+
+## 도구 선택 벤치마크 및 툴셋 필터링
+
+서버 실행 시 `--toolsets` 또는 `MCP_TOOLSETS`로 필요한 도메인만 노출할 수 있습니다(미지정 시 기본값은 60개 전체 등록).
+
+```bash
+python -m data_analysis --toolsets core,ml         # 18개 도구 (스키마 약 1,233 토큰)
+MCP_TOOLSETS=core,stats python -m data_analysis    # 16개 도구 (스키마 약 746 토큰)
+python -m data_analysis --toolsets core --list-tools
+```
+
+11개 모듈·5개 툴셋을 포괄하는 30개 질의 결정적 오프라인 BM25 평가([`benchmarks/tool_selection_eval.py`](benchmarks/tool_selection_eval.py), [`benchmarks/results/tool_selection_results.md`](benchmarks/results/tool_selection_results.md)) 결과:
+
+| 구성 | Top-1 정확도 | Top-3 정확도 | MRR | 평균 노출 도구 수 | 평균 스키마 토큰 |
+|---|---:|---:|---:|---:|---:|
+| 전체 카탈로그 (60개 도구) | 93.3% (28/30) | 96.7% | 0.956 | 60.0 | 6,499 |
+| 툴셋 스코핑 (`core` + 대상) | 90.0% (27/30) | 96.7% | 0.942 | 22.8 | 2,048 (-68.50%) |
+
+BM25는 동의어 표현 질의 `q08`(`detect_outliers`), 모델명 키워드가 `tune_hyperparameters` 설명에 포함된 `q27`(`compare_models`), 스코핑 시 `q09`(`remove_outliers` vs `detect_outliers`)를 오분류했습니다. 실제 LLM 함수 호출 검증은 `OPENAI_API_KEY` 설정 후 `--mode llm`으로 실행할 수 있습니다.
 
 ## 품질 및 테스트
 
 - **4-way CI 매트릭스**: Python `3.11` / `3.12` × pandas `2.2` / `3.0` 교차 실행([ci.yml](.github/workflows/ci.yml))으로 문자열 dtype(`object` vs `str`) 호환성을 검증합니다.
-- **58개 테스트 + `ruff` 린트**: `MPLBACKEND=Agg`로 헤드리스 렌더링을 포함해 검증합니다.
+- **76개 테스트 + `ruff` 린트**: `MPLBACKEND=Agg`로 헤드리스 렌더링을 포함해 검증합니다.
 - **재현 가능한 산출물**: README의 모든 데모·사례 이미지는 [`scripts/generate_demo_images.py`](scripts/generate_demo_images.py)와 [`examples/maritime_case_study.py`](examples/maritime_case_study.py)의 실행 결과입니다.
 
 ```bash
 pip install -e ".[dev]"
-ruff check src tests
+ruff check src tests benchmarks
 pytest -q
 ```
+
+## 한계점
+
+- **오프라인 어휘 라우터와 실제 LLM 평가 간 차이**: 기본 `--mode offline`은 FastMCP 스키마에 대한 결정적 BM25 점수만 측정하며, 실제 LLM 추론 정확도는 `OPENAI_API_KEY`를 필요로 하는 `--mode llm`으로 별도 확인해야 합니다.
+- **인메모리 pandas 규모 상한**: 데이터셋을 메모리에 캐시(`pandas.DataFrame`)하므로 단일 노드 CSV 분석(수만~약 100만 행 수준)에 적합하며, 분산·디스크 스트리밍 대규모 테이블은 지원하지 않습니다.
+- **60개 도구 스키마 컨텍스트 부담**: 전체 도구를 한 번에 노출하면 턴당 약 6,499 스키마 토큰이 소모되므로, 컨텍스트 예산이 제한된 클라이언트는 `--toolsets` 또는 `MCP_TOOLSETS`를 지정해 도메인에 따라 30.9%~94.6%를 절감하는 편이 유리합니다.
 
 ## 설정 및 문서
 
 | 환경변수 | 기본값 | 설명 |
 |---|---|---|
 | `MCP_CHART_THEME` | `modern` | 시작 차트 테마 (`modern`/`dark`/`minimal`/`vibrant`/`classic`) |
+| `MCP_TOOLSETS` | 미지정 (전체 60개) | 콤마 구분 툴셋 (`core`, `preprocessing`, `viz`, `stats`, `ml`, `all`) |
 | `MCP_OUTPUT_DIR` | `outputs/` | 차트·내보내기 저장 디렉토리 |
 | `MODEL_NAME` | `gpt-4o-mini` | `data_client.py` 기본 모델 ID |
 | `AUTO_OPEN_RESULTS` | `1` | OS 뷰어 자동 실행 여부 (`0` = 끔) |

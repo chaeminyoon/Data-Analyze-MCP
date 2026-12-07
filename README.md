@@ -285,26 +285,52 @@ graph LR
 ```
 
 - **Accessibility as a CI gate**: [`palette_check.py`](src/data_analysis/palette_check.py) implements sRGB→OKLab, CIELAB (D65), Machado 2009 CVD matrices, and WCAG relative luminance from published equations with zero external dependencies; `pytest` rejects any color regression.
-- **Managing 60-tool schema overhead**: All 60 tools are organized into 11 domain modules under [`src/data_analysis/tools/`](src/data_analysis/tools), and `recommend_visualizations` narrows chart selection deterministically. Registering all 60 schemas at once increases prompt token footprint for smaller-context clients; selective module loading by domain subset is a straightforward next extension.
+- **Managing 60-tool schema overhead**: All 60 tools are organized into 11 domain modules under [`src/data_analysis/tools/`](src/data_analysis/tools) and grouped into 5 toolsets (`core`, `preprocessing`, `viz`, `stats`, `ml`). Exposing all 60 schemas adds ~6,499 schema tokens; `--toolsets` / `MCP_TOOLSETS` lets clients load only the required domains (68.5% average schema token reduction across our 30-query suite).
 - **Graceful degradation**: Optional dependencies such as `xgboost` degrade cleanly inside [`ml.py`](src/data_analysis/tools/ml.py) unless explicitly requested, and edge inputs (`test_edge_cases.py`) return explicit `isError` diagnostics.
+
+## Tool Selection Benchmark & Toolset Filtering
+
+Start the server with `--toolsets` or `MCP_TOOLSETS` to expose only specific domains while keeping `core` (`exploration`, `results`, `style`) or all 60 tools (default when omitted) available:
+
+```bash
+python -m data_analysis --toolsets core,ml         # 18 tools (~1,233 schema tokens)
+MCP_TOOLSETS=core,stats python -m data_analysis    # 16 tools (~746 schema tokens)
+python -m data_analysis --toolsets core --list-tools
+```
+
+30-query deterministic offline BM25 evaluation ([`benchmarks/tool_selection_eval.py`](benchmarks/tool_selection_eval.py), [`benchmarks/results/tool_selection_results.md`](benchmarks/results/tool_selection_results.md)) across all 11 modules and 5 toolsets:
+
+| Regime | Top-1 Accuracy | Top-3 Accuracy | MRR | Mean Exposed Tools | Mean Schema Tokens |
+|---|---:|---:|---:|---:|---:|
+| Full catalog (60 tools) | 93.3% (28/30) | 96.7% | 0.956 | 60.0 | 6,499 |
+| Toolset-scoped (`core` + target) | 90.0% (27/30) | 96.7% | 0.942 | 22.8 | 2,048 (-68.50%) |
+
+BM25 misclassified `q08` (`detect_outliers`, semantic wording without the word "outlier") and `q27` (`compare_models`, whose schema omits model family names listed in `tune_hyperparameters`), plus `q09` (`remove_outliers` vs `detect_outliers`) in scoped mode. Run `--mode llm` with `OPENAI_API_KEY` set for live function-calling validation.
 
 ## Quality & Testing
 
 - **4-way CI matrix**: Python `3.11` / `3.12` × pandas `2.2` / `3.0` ([ci.yml](.github/workflows/ci.yml)), verifying both `object` and `str` string dtype behavior.
-- **58 tests + `ruff` lint**: Headless rendering tested via `MPLBACKEND=Agg`.
+- **76 tests + `ruff` lint**: Headless rendering tested via `MPLBACKEND=Agg`.
 - **Reproducible media**: README images are generated directly by [`scripts/generate_demo_images.py`](scripts/generate_demo_images.py) and [`examples/maritime_case_study.py`](examples/maritime_case_study.py).
 
 ```bash
 pip install -e ".[dev]"
-ruff check src tests
+ruff check src tests benchmarks
 pytest -q
 ```
+
+## Limitations
+
+- **Offline lexical router vs. live LLM eval**: The default `--mode offline` benchmark evaluates deterministic BM25 scoring over FastMCP schemas rather than live LLM reasoning; `--mode llm` requires `OPENAI_API_KEY` and was not executed in CI.
+- **In-memory pandas scale ceiling**: Datasets are loaded into an in-memory cache (`pandas.DataFrame`), which suits single-node CSV analytics (tens of thousands to ~1M rows) rather than out-of-core or distributed tables.
+- **60-tool schema context overhead**: Exposing all 60 tool definitions consumes ~6,499 schema tokens per turn; clients with tight context budgets should pass `--toolsets` or `MCP_TOOLSETS` to reduce exposed schemas by 30.9%–94.6% depending on domain.
 
 ## Configuration & Documentation
 
 | Variable | Default | Description |
 |---|---|---|
 | `MCP_CHART_THEME` | `modern` | Startup chart theme (`modern`/`dark`/`minimal`/`vibrant`/`classic`) |
+| `MCP_TOOLSETS` | unset (all 60) | Comma-separated toolsets (`core`, `preprocessing`, `viz`, `stats`, `ml`, `all`) |
 | `MCP_OUTPUT_DIR` | `outputs/` | Chart and export output directory |
 | `MODEL_NAME` | `gpt-4o-mini` | Model ID for `data_client.py` |
 | `AUTO_OPEN_RESULTS` | `1` | Auto-open charts in OS viewer (`0` = off) |
