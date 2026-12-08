@@ -10,9 +10,6 @@
 
 <p align="center">
   <img src="https://img.shields.io/badge/Python-3.11+-blue.svg" alt="Python 3.11+">
-  <img src="https://img.shields.io/badge/MCP-FastMCP-green.svg" alt="FastMCP">
-  <a href="#mcp-server-tools-60-total"><img src="https://img.shields.io/badge/Tools-60-2a78d6.svg" alt="60 Tools"></a>
-  <img src="https://img.shields.io/badge/Claude-Desktop%20%7C%20Code-d97757.svg" alt="Claude Desktop and Code">
   <a href="https://github.com/chaeminyoon/Data-Analyze-MCP/actions/workflows/ci.yml"><img src="https://github.com/chaeminyoon/Data-Analyze-MCP/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-lightgrey.svg" alt="License: MIT"></a>
 </p>
